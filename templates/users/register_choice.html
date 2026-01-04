@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Booking Celebrity{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="display-4 fw-bold text-center mb-5">Join Booking Celebrity</h1>
+            <p class="lead text-center mb-5">Choose your account type to get started</p>
+            
+            <div class="row g-4">
+                <!-- Client Registration -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm talent-card">
+                        <div class="card-body text-center p-5">
+                            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
+                                <i class="fas fa-briefcase fa-2x"></i>
+                            </div>
+                            <h3 class="card-title">Client Account</h3>
+                            <p class="card-text">Perfect for event managers, marketing agencies, production companies, and brands looking to book talent.</p>
+                            <ul class="list-unstyled text-start mb-4">
+                                <li><i class="fas fa-check text-success me-2"></i>Browse and book talent</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Manage multiple events</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Save favorite profiles</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Track booking status</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Secure payment processing</li>
+                            </ul>
+                            <a href="{% url 'users:register_client' %}" class="btn btn-primary btn-lg">Register as Client</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Talent Registration -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm talent-card">
+                        <div class="card-body text-center p-5">
+                            <div class="bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
+                                <i class="fas fa-star fa-2x"></i>
+                            </div>
+                            <h3 class="card-title">Talent Account</h3>
+                            <p class="card-text">For celebrities, influencers, speakers, and professional talent looking to connect with clients and grow their business.</p>
+                            <ul class="list-unstyled text-start mb-4">
+                                <li><i class="fas fa-check text-success me-2"></i>Showcase your profile</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Receive booking requests</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Manage your calendar</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Set your pricing</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Track earnings</li>
+                            </ul>
+                            <a href="{% url 'users:register_talent' %}" class="btn btn-warning btn-lg">Apply as Talent</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <p class="text-muted">Already have an account? <a href="{% url 'users:login' %}" class="text-decoration-none">Sign in here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+<script id="chatway" async="true" src="https://cdn.chatway.app/widget.js?id=E7Lja8W4pdwm"></script>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+{% endblock %}

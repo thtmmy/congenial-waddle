@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Payment #{{ payment.id }} - Booking Celebrity{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="display-5 fw-bold">Payment #{{ payment.id }}</h1>
+                <span class="badge bg-{{ payment.status }} fs-6">{{ payment.get_status_display }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Payment Details -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Payment Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <strong>Payment Method:</strong>
+                            <p class="mb-0">{{ payment.payment_method.get_name_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Amount:</strong>
+                            <p class="mb-0">${{ payment.amount|intcomma }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Transaction ID:</strong>
+                            <p class="mb-0">
+                                {% if payment.transaction_id %}
+                                <code>{{ payment.transaction_id }}</code>
+                                {% else %}
+                                <span class="text-muted">Not provided</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Payer Name:</strong>
+                            <p class="mb-0">
+                                {% if payment.payer_name %}
+                                {{ payment.payer_name }}
+                                {% else %}
+                                <span class="text-muted">Not provided</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Payer Email:</strong>
+                            <p class="mb-0">
+                                {% if payment.payer_email %}
+                                {{ payment.payer_email }}
+                                {% else %}
+                                <span class="text-muted">Not provided</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Submitted:</strong>
+                            <p class="mb-0">{{ payment.submitted_at|date:"F d, Y H:i" }}</p>
+                        </div>
+                        {% if payment.verified_at %}
+                        <div class="col-md-6">
+                            <strong>Verified:</strong>
+                            <p class="mb-0">{{ payment.verified_at|date:"F d, Y H:i" }}</p>
+                        </div>
+                        {% endif %}
+                        {% if payment.verified_by %}
+                        <div class="col-md-6">
+                            <strong>Verified By:</strong>
+                            <p class="mb-0">{{ payment.verified_by.get_full_name|default:payment.verified_by.username }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Proof Description -->
+                    {% if payment.proof_description %}
+                    <div class="mt-4">
+                        <strong>Payment Description:</strong>
+                        <p class="mb-0 mt-2">{{ payment.proof_description|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Proof File -->
+                    {% if payment.proof_file %}
+                    <div class="mt-4">
+                        <strong>Proof of Payment:</strong>
+                        <div class="mt-2">
+                            <a href="{{ payment.proof_file.url }}" class="btn btn-outline-primary" target="_blank">
+                                <i class="fas fa-download me-2"></i>Download Proof
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Related Booking -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Related Booking</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            {% if payment.booking.talent.images.first %}
+                            <img src="{{ payment.booking.talent.images.first.image.url }}" class="rounded-circle" 
+                                 alt="{{ payment.booking.talent.stage_name }}" width="60" height="60" style="object-fit: cover;">
+                            {% else %}
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" 
+                                 style="width: 60px; height: 60px;">
+                                <i class="fas fa-user text-light"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-10">
+                            <h6 class="mb-1">{{ payment.booking.talent.stage_name }}</h6>
+                            <p class="text-muted mb-1">{{ payment.booking.event_type }}</p>
+                            <p class="mb-1">Event Date: {{ payment.booking.event_date|date:"F d, Y" }}</p>
+                            <p class="mb-0">
+                                <a href="{% url 'bookings:detail' payment.booking.pk %}" class="btn btn-sm btn-outline-primary">
+                                    View Booking Details
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Status Information -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Payment Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="payment-status">
+                        <div class="status-item {% if payment.submitted_at %}active{% endif %}">
+                            <div class="status-indicator"></div>
+                            <div class="status-content">
+                                <strong>Submitted</strong>
+                                <br>
+                                <small class="text-muted">{{ payment.submitted_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                        
+                        {% if payment.status == 'verified' %}
+                        <div class="status-item active">
+                            <div class="status-indicator"></div>
+                            <div class="status-content">
+                                <strong>Verified</strong>
+                                <br>
+                                <small class="text-muted">{{ payment.verified_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                        {% elif payment.status == 'rejected' %}
+                        <div class="status-item rejected">
+                            <div class="status-indicator"></div>
+                            <div class="status-content">
+                                <strong>Rejected</strong>
+                                <br>
+                                <small class="text-muted">{{ payment.verified_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Status Messages -->
+                    {% if payment.status == 'pending' %}
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Your payment is being reviewed by our team. This usually takes 1-3 business days.
+                    </div>
+                    {% elif payment.status == 'verified' %}
+                    <div class="alert alert-success mt-3">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Your payment has been verified! Your booking is now confirmed.
+                    </div>
+                    {% elif payment.status == 'rejected' %}
+                    <div class="alert alert-danger mt-3">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Your payment was rejected. Please contact support for more information.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'bookings:detail' payment.booking.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-calendar me-2"></i>View Booking
+                        </a>
+                        {% if user.is_staff %}
+                        <a href="{% url 'payments:verify' payment.pk %}" class="btn btn-warning">
+                            <i class="fas fa-check-circle me-2"></i>Verify Payment
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'bookings:list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Bookings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .payment-status {
+        position: relative;
+        padding-left: 1rem;
+    }
+    
+    .status-item {
+        position: relative;
+        padding: 0.5rem 0;
+        padding-left: 1.5rem;
+    }
+    
+    .status-indicator {
+        position: absolute;
+        left: -0.5rem;
+        top: 1rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: #dee2e6;
+        border: 2px solid #fff;
+    }
+    
+    .status-item.active .status-indicator {
+        background: #198754;
+    }
+    
+    .status-item.rejected .status-indicator {
+        background: #dc3545;
+    }
+    
+    .status-content {
+        margin-left: 0.5rem;
+    }
+</style>
+<script id="chatway" async="true" src="https://cdn.chatway.app/widget.js?id=E7Lja8W4pdwm"></script>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+{% endblock %}

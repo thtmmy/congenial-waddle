@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}My Favorites - Booking Celebrity{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold mb-4">My Favorites</h1>
+            <p class="lead">Your saved talent for quick access</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for favorite in favorites %}
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="card talent-card h-100 border-0 shadow-sm">
+                {% if favorite.talent.images.first %}
+                <img src="{{ favorite.talent.images.first.image.url }}" class="card-img-top" 
+                     alt="{{ favorite.talent.stage_name }}" style="height: 250px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" 
+                     style="height: 250px;">
+                    <i class="fas fa-user fa-5x text-light"></i>
+                </div>
+                {% endif %}
+                
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">{{ favorite.talent.stage_name }}</h5>
+                        <form method="post" action="{% url 'talent:toggle_favorite' favorite.talent.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger border-0">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <p class="card-text">
+                        <span class="badge bg-primary mb-2">{{ favorite.talent.get_category_display }}</span>
+                        <span class="badge bg-success">Starting from ${{ favorite.talent.base_fee }}</span>
+                    </p>
+                    
+                    <p class="card-text small text-muted mb-2">
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ favorite.talent.location }}
+                    </p>
+                    
+                    <p class="card-text small">{{ favorite.talent.bio|truncatewords:20 }}</p>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'talent:detail' favorite.talent.pk %}" class="btn btn-primary">View Profile</a>
+                        <a href="{% url 'bookings:create' favorite.talent.pk %}" class="btn btn-outline-primary">Book Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-heart fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No favorites yet</h4>
+                <p class="text-muted">Start browsing talent and add them to your favorites for quick access.</p>
+                <a href="{% url 'talent:list' %}" class="btn btn-primary">Browse Talent</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+<script id="chatway" async="true" src="https://cdn.chatway.app/widget.js?id=E7Lja8W4pdwm"></script>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+{% endblock %}

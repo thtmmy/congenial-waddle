@@ -1,0 +1,341 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Dashboard - Booking Celebrity{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold mb-4">Dashboard</h1>
+            <p class="lead">Welcome back, {{ user.get_full_name|default:user.username }}!</p>
+        </div>
+    </div>
+
+    {% if user.user_type == 'client' %}
+    <!-- Client Dashboard -->
+    <div class="row g-4">
+        <!-- Quick Stats -->
+        <div class="col-md-3">
+            <div class="card border-0 bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-calendar-check fa-2x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">{{ total_bookings }}</h4>
+                            <p class="mb-0">Total Bookings</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">{{ completed_bookings }}</h4>
+                            <p class="mb-0">Completed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">{{ pending_payments }}</h4>
+                            <p class="mb-0">Pending Payment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-heart fa-2x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">{{ total_favorites }}</h4>
+                            <p class="mb-0">Favorites</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Recent Bookings</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Talent</th>
+                                    <th>Event Type</th>
+                                    <th>Event Date</th>
+                                    <th>Status</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if booking.talent.images.first %}
+                                            <img src="{{ booking.talent.images.first.image.url }}" class="rounded-circle me-2" width="40" height="40" alt="{{ booking.talent.stage_name }}">
+                                            {% else %}
+                                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                                <i class="fas fa-user text-light"></i>
+                                            </div>
+                                            {% endif %}
+                                            <span>{{ booking.talent.stage_name }}</span>
+                                        </div>
+                                    </td>
+                                    <td>{{ booking.event_type }}</td>
+                                    <td>{{ booking.event_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if booking.quoted_price %}
+                                        ${{ booking.quoted_price|intcomma }}
+                                        {% else %}
+                                        <span class="text-muted">Pending Quote</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'bookings:detail' booking.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No bookings yet</p>
+                        <a href="{% url 'talent:list' %}" class="btn btn-primary">Browse Talent</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Quick Actions</h5>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="{% url 'talent:list' %}" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Browse Talent
+                        </a>
+                        <a href="{% url 'talent:favorites' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-heart me-2"></i>View Favorites
+                        </a>
+                        <a href="{% url 'bookings:list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-list me-2"></i>All Bookings
+                        </a>
+                        <a href="{% url 'users:profile' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-user me-2"></i>Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% elif user.user_type in 'talent' or user.user_type == 'agent' %}
+    <!-- Talent/Agent Dashboard -->
+    <div class="row g-4">
+        {% if user.talent_profile %}
+        <!-- Quick Stats -->
+        <div class="col-md-3">
+            <div class="card border-0 bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-briefcase fa-2x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">{{ total_bookings }}</h4>
+                            <p class="mb-0">Total Bookings</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">{{ completed_bookings }}</h4>
+                            <p class="mb-0">Completed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">{{ pending_review }}</h4>
+                            <p class="mb-0">Pending Review</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-dollar-sign fa-2x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0">${{ total_earnings|default:0|intcomma }}</h4>
+                            <p class="mb-0">Total Earnings</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Recent Booking Requests</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>Event Type</th>
+                                    <th>Event Date</th>
+                                    <th>Status</th>
+                                    <th>Quote</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                <tr>
+                                    <td>{{ booking.client.get_full_name|default:booking.client.username }}</td>
+                                    <td>{{ booking.event_type }}</td>
+                                    <td>{{ booking.event_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if booking.quoted_price %}
+                                        ${{ booking.quoted_price|intcomma }}
+                                        {% else %}
+                                        <span class="text-muted">Not Quoted</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'bookings:detail' booking.pk %}" class="btn btn-sm btn-outline-primary">Manage</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No booking requests yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Quick Actions</h5>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="{% url 'bookings:list' %}" class="btn btn-primary">
+                            <i class="fas fa-list me-2"></i>All Bookings
+                        </a>
+                        <a href="{% url 'users:profile' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-user me-2"></i>Edit Profile
+                        </a>
+                        <a href="#" class="btn btn-outline-secondary">
+                            <i class="fas fa-calendar me-2"></i>Manage Availability
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-warning">
+                <h5>Profile Setup Required</h5>
+                <p>You need to complete your talent profile to start receiving booking requests.</p>
+                <a href="{% url 'users:profile_update' %}" class="btn btn-warning">Complete Profile</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+<script id="chatway" async="true" src="https://cdn.chatway.app/widget.js?id=E7Lja8W4pdwm"></script>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+<style>
+    .bg-inquiry_received { background-color: #6c757d !important; }
+    .bg-quote_sent { background-color: #17a2b8 !important; }
+    .bg-pending_payment { background-color: #ffc107 !important; color: #000 !important; }
+    .bg-pending_verification { background-color: #fd7e14 !important; }
+    .bg-payment_confirmed { background-color: #20c997 !important; }
+    .bg-booking_confirmed { background-color: #198754 !important; }
+    .bg-event_completed { background-color: #6f42c1 !important; }
+    .bg-archived { background-color: #6c757d !important; }
+    .bg-cancelled { background-color: #dc3545 !important; }
+</style>
+{% endblock %}

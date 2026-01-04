@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}StarBook - Celebrity Booking Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Book Celebrities & Influencers Made Simple</h1>
+                <p class="lead mb-4">Connect with A-list celebrities, social media influencers, and professional talent for your events, campaigns, and appearances.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{% url 'talent:list' %}" class="btn btn-light btn-lg">Find Talent</a>
+                    <a href="{% url 'users:register' %}" class="btn btn-outline-light btn-lg">Join as Client</a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="fas fa-star fa-10x text-warning"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col">
+                <h2 class="fw-bold">Why Choose StarBook?</h2>
+                <p class="lead">Professional platform trusted by event managers and marketing agencies worldwide</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Secure Platform</h5>
+                        <p class="card-text">High-trust environment for significant financial transactions with verified talent and secure payment handling.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-search fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Advanced Discovery</h5>
+                        <p class="card-text">Powerful filtering to find the perfect talent by category, price, location, and availability.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-handshake fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">Professional Workflow</h5>
+                        <p class="card-text">Streamlined booking process with contract management and status tracking from inquiry to completion.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Talent Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col">
+                <h2 class="fw-bold text-center">Featured Talent</h2>
+                <p class="lead text-center">Discover some of our most popular celebrities and influencers</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for talent in featured_talents %}
+            <div class="col-lg-3 col-md-6">
+                <div class="card talent-card h-100">
+                    {% if talent.images.first %}
+                    <img src="{{ talent.images.first.image.url }}" class="card-img-top" alt="{{ talent.stage_name }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-user fa-3x text-light"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ talent.stage_name }}</h5>
+                        <p class="card-text">
+                            <span class="badge bg-primary">{{ talent.get_category_display }}</span>
+                            <span class="badge bg-success">${{ talent.base_fee }}</span>
+                        </p>
+                        <p class="card-text small text-muted">{{ talent.location }}</p>
+                        <a href="{% url 'talent:detail' talent.pk %}" class="btn btn-primary btn-sm">View Profile</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">No featured talent available at the moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="row mt-4">
+            <div class="col text-center">
+                <a href="{% url 'talent:list' %}" class="btn btn-outline-primary">View All Talent</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col">
+                <h2 class="fw-bold text-center">How StarBook Works</h2>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 text-center">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="h4 mb-0">1</span>
+                </div>
+                <h5>Browse Talent</h5>
+                <p>Search our verified database of celebrities and influencers</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="h4 mb-0">2</span>
+                </div>
+                <h5>Submit Inquiry</h5>
+                <p>Send booking details and requirements to your chosen talent</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="h4 mb-0">3</span>
+                </div>
+                <h5>Receive Quote</h5>
+                <p>Get a customized quote and proceed with secure payment</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                    <span class="h4 mb-0">4</span>
+                </div>
+                <h5>Confirm Booking</h5>
+                <p>Sign contracts and prepare for your successful event</p>
+            </div>
+        </div>
+    </div>
+</section>
+<script id="chatway" async="true" src="https://cdn.chatway.app/widget.js?id=eQn6aimqt1nU"></script>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+{% endblock %}

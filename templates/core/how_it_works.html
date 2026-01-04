@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}How It Works - StarBook{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="display-4 fw-bold text-center mb-5">How StarBook Works</h1>
+            
+            <div class="row g-4">
+                <!-- Step 1 -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <span class="h4 mb-0">1</span>
+                            </div>
+                            <h4 class="card-title">Browse & Discover</h4>
+                            <p class="card-text">Search our verified database of celebrities, influencers, and professional talent. Use advanced filters to find the perfect match for your event.</p>
+                            <ul class="list-unstyled text-start">
+                                <li><i class="fas fa-check text-success me-2"></i>Filter by category, price, location</li>
+                                <li><i class="fas fa-check text-success me-2"></i>View detailed profiles and portfolios</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Save favorites for later</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <span class="h4 mb-0">2</span>
+                            </div>
+                            <h4 class="card-title">Submit Inquiry</h4>
+                            <p class="card-text">Send a detailed booking request to your chosen talent. Include event details, dates, and specific requirements.</p>
+                            <ul class="list-unstyled text-start">
+                                <li><i class="fas fa-check text-success me-2"></i>Provide event specifics</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Specify dates and duration</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Outline special requirements</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <span class="h4 mb-0">3</span>
+                            </div>
+                            <h4 class="card-title">Receive Quote</h4>
+                            <p class="card-text">The talent or their agent reviews your request and sends a customized quote. Discuss details and negotiate if needed.</p>
+                            <ul class="list-unstyled text-start">
+                                <li><i class="fas fa-check text-success me-2"></i>Customized pricing</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Package options available</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Clear terms and conditions</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <span class="h4 mb-0">4</span>
+                            </div>
+                            <h4 class="card-title">Secure Payment</h4>
+                            <p class="card-text">Make payment through our secure system. Choose from multiple payment methods with manual verification for security.</p>
+                            <ul class="list-unstyled text-start">
+                                <li><i class="fas fa-check text-success me-2"></i>Multiple payment options</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Secure transaction handling</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Payment protection</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="col-md-6 mx-auto">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <div class="bg-dark text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <span class="h4 mb-0">5</span>
+                            </div>
+                            <h4 class="card-title">Confirm & Enjoy</h4>
+                            <p class="card-text">Sign contracts, finalize details, and look forward to your successful event with the booked talent.</p>
+                            <ul class="list-unstyled text-start">
+                                <li><i class="fas fa-check text-success me-2"></i>Digital contract signing</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Event coordination support</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Post-event follow-up</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Section -->
+            <div class="text-center mt-5">
+                <h3 class="mb-4">Ready to Book Your Talent?</h3>
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    <a href="{% url 'talent:list' %}" class="btn btn-primary btn-lg">Browse Talent</a>
+                    <a href="{% url 'users:register' %}" class="btn btn-outline-primary btn-lg">Create Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script id="chatway" async="true" src="https://cdn.chatway.app/widget.js?id=eQn6aimqt1nU"></script>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+{% endblock %}

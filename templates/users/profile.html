@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - Booking Celebrity{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold mb-4">My Profile</h1>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Profile Info -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Profile Information</h5>
+                    <a href="{% url 'users:profile_update' %}" class="btn btn-outline-primary btn-sm">Edit Profile</a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center mb-4">
+                            {% if user.profile_picture %}
+                            <img src="{{ user.profile_picture.url }}" class="rounded-circle mb-3" 
+                                 alt="{{ user.get_full_name }}" width="120" height="120" style="object-fit: cover;">
+                            {% else %}
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mx-auto mb-3" 
+                                 style="width: 120px; height: 120px;">
+                                <i class="fas fa-user text-light fa-3x"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-9">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <strong>Username:</strong>
+                                    <p class="mb-0">{{ user.username }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Email:</strong>
+                                    <p class="mb-0">{{ user.email }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>First Name:</strong>
+                                    <p class="mb-0">{{ user.first_name|default:"Not set" }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Last Name:</strong>
+                                    <p class="mb-0">{{ user.last_name|default:"Not set" }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Phone:</strong>
+                                    <p class="mb-0">{{ user.phone|default:"Not set" }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>User Type:</strong>
+                                    <p class="mb-0">
+                                        <span class="badge bg-primary">{{ user.get_user_type_display }}</span>
+                                    </p>
+                                </div>
+                                {% if user.bio %}
+                                <div class="col-12">
+                                    <strong>Bio:</strong>
+                                    <p class="mb-0">{{ user.bio|linebreaks }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Info Based on User Type -->
+            {% if user.user_type == 'client' %}
+                {% if user.client_profile %}
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0">Client Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <strong>Company:</strong>
+                                <p class="mb-0">{{ user.client_profile.company|default:"Not set" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Industry:</strong>
+                                <p class="mb-0">{{ user.client_profile.industry|default:"Not set" }}</p>
+                            </div>
+                            <div class="col-12">
+                                <strong>Website:</strong>
+                                <p class="mb-0">
+                                    {% if user.client_profile.website %}
+                                    <a href="{{ user.client_profile.website }}" target="_blank">{{ user.client_profile.website }}</a>
+                                    {% else %}
+                                    Not set
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-warning mt-4">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Your client profile is not complete. <a href="{% url 'users:profile_update' %}">Complete your profile</a>.
+                </div>
+                {% endif %}
+            {% elif user.user_type == 'talent' %}
+                {% if user.talent_profile %}
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-header bg-white">
+                        <h5 class="card-title mb-0">Talent Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <strong>Stage Name:</strong>
+                                <p class="mb-0">{{ user.talent_profile.stage_name }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Category:</strong>
+                                <p class="mb-0">
+                                    <span class="badge bg-primary">{{ user.talent_profile.get_category_display }}</span>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Base Fee:</strong>
+                                <p class="mb-0">${{ user.talent_profile.base_fee }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Location:</strong>
+                                <p class="mb-0">{{ user.talent_profile.location }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Availability:</strong>
+                                <p class="mb-0">
+                                    {% if user.talent_profile.is_available %}
+                                    <span class="badge bg-success">Available</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Unavailable</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Featured:</strong>
+                                <p class="mb-0">
+                                    {% if user.talent_profile.is_featured %}
+                                    <span class="badge bg-warning">Featured</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Standard</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-12">
+                                <strong>Bio:</strong>
+                                <p class="mb-0">{{ user.talent_profile.bio|linebreaks }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-warning mt-4">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Your talent profile is not complete. <a href="{% url 'users:profile_update' %}">Complete your profile</a>.
+                </div>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Account Stats -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Account Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Member Since</span>
+                        <strong>{{ user.date_joined|date:"M d, Y" }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Last Login</span>
+                        <strong>{{ user.last_login|date:"M d, Y"|default:"Never" }}</strong>
+                    </div>
+                    {% if user.user_type == 'client' %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Total Bookings</span>
+                        <strong>{{ user.bookings.count }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Favorites</span>
+                        <strong>{{ user.favorites.count }}</strong>
+                    </div>
+                    {% elif user.user_type == 'talent' and user.talent_profile %}
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Total Bookings</span>
+                        <strong>{{ user.talent_profile.bookings.count }}</strong>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'users:profile_update' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </a>
+                        <a href="{% url 'users:dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        {% if user.user_type == 'client' %}
+                        <a href="{% url 'talent:favorites' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-heart me-2"></i>My Favorites
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'users:password_reset' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-key me-2"></i>Change Password
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script id="chatway" async="true" src="https://cdn.chatway.app/widget.js?id=E7Lja8W4pdwm"></script>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ talent.stage_name }} - Booking Celebrity{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Talent Images -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-0">
+                    {% if talent.images.first %}
+                    <img src="{{ talent.images.first.image.url }}" class="card-img-top" alt="{{ talent.stage_name }}"
+                         style="height: 400px; object-fit: cover;">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
+                         style="height: 400px;">
+                        <i class="fas fa-user fa-7x text-light"></i>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Additional Images -->
+            {% if talent.images.count > 1 %}
+            <div class="row g-2">
+                {% for image in talent.images.all|slice:"1:5" %}
+                <div class="col-3">
+                    <img src="{{ image.image.url }}" class="img-fluid rounded" alt="{{ image.caption }}"
+                         style="height: 100px; object-fit: cover; cursor: pointer;" 
+                         onclick="document.querySelector('.card-img-top').src='{{ image.image.url }}'">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Talent Info -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h1 class="card-title h2">{{ talent.stage_name }}</h1>
+                        {% if user.is_authenticated and user.user_type == 'client' %}
+                        <form method="post" action="{% url 'talent:toggle_favorite' talent.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-lg btn-outline-danger border-0">
+                                <i class="fas fa-heart{% if not is_favorite %}-o{% endif %}"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <span class="badge bg-primary fs-6 mb-2">{{ talent.get_category_display }}</span>
+                        <span class="badge bg-success fs-6">Starting from ${{ talent.base_fee|intcomma }}</span>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="text-muted mb-1">
+                            <i class="fas fa-map-marker-alt me-2"></i>{{ talent.location }}
+                        </p>
+                        <p class="text-muted mb-1">
+                            <i class="fas fa-user me-2"></i>{{ talent.user.get_full_name|default:talent.user.username }}
+                        </p>
+                        <p class="text-muted">
+                            <i class="fas fa-calendar-check me-2"></i>
+                            {% if talent.is_available %}
+                            <span class="text-success">Available for bookings</span>
+                            {% else %}
+                            <span class="text-danger">Currently unavailable</span>
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Social Media -->
+                    {% if talent.instagram or talent.twitter or talent.youtube %}
+                    <div class="mb-4">
+                        <h5 class="mb-3">Follow</h5>
+                        <div class="d-flex gap-3">
+                            {% if talent.instagram %}
+                            <a href="{{ talent.instagram }}" class="text-danger fs-4" target="_blank">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            {% endif %}
+                            {% if talent.twitter %}
+                            <a href="{{ talent.twitter }}" class="text-primary fs-4" target="_blank">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            {% endif %}
+                            {% if talent.youtube %}
+                            <a href="{{ talent.youtube }}" class="text-danger fs-4" target="_blank">
+                                <i class="fab fa-youtube"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Bio -->
+                    <div class="mb-4">
+                        <h5 class="mb-3">About</h5>
+                        <p class="card-text">{{ talent.bio|linebreaks }}</p>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2 d-md-flex">
+                        {% if user.is_authenticated and user.user_type == 'client' and talent.is_available %}
+                        <a href="{% url 'bookings:create' talent.pk %}" class="btn btn-primary btn-lg flex-fill">
+                            <i class="fas fa-calendar-plus me-2"></i>Book Now
+                        </a>
+                        {% if user.is_authenticated and user.user_type == 'client' and talent.is_available %}
+                        <a href="{% url 'bookings:create' talent.pk %}" class="btn btn-primary btn-lg flex-fill">
+                            <i class="fas fa-calendar-plus me-2"></i>Request Membership Card
+                        </a>
+                        {% endif %}
+                        {% elif not user.is_authenticated and talent.is_available %}
+                        <a href="{% url 'users:login' %}?next={% url 'bookings:create' talent.pk %}" 
+                           class="btn btn-primary btn-lg flex-fill">
+                            <i class="fas fa-calendar-plus me-2"></i>Login to Book
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'talent:list' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Talent
+                        </a>
+                    </div>
+
+                    {% if not talent.is_available %}
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        This talent is currently not available for new bookings.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Similar Talent -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="mb-4">Similar Talent</h3>
+            <div class="row g-4">
+                {% for similar_talent in similar_talents %}
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="card talent-card h-100 border-0 shadow-sm">
+                        {% if similar_talent.images.first %}
+                        <img src="{{ similar_talent.images.first.image.url }}" class="card-img-top" 
+                             alt="{{ similar_talent.stage_name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" 
+                             style="height: 200px;">
+                            <i class="fas fa-user fa-3x text-light"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ similar_talent.stage_name }}</h5>
+                            <p class="card-text">
+                                <span class="badge bg-primary">{{ similar_talent.get_category_display }}</span>
+                                <span class="badge bg-success">${{ similar_talent.base_fee|intcomma }}</span>
+                            </p>
+                            <a href="{% url 'talent:detail' similar_talent.pk %}" class="btn btn-sm btn-primary">View Profile</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+<script id="chatway" async="true" src="https://cdn.chatway.app/widget.js?id=E7Lja8W4pdwm"></script>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+{% endblock %}

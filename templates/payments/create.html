@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Make Payment - Booking Celebrity{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <h2 class="card-title text-center fw-bold mb-4">Make Payment</h2>
+                    
+                    <!-- Booking Summary -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Booking Summary</h5>
+                            <div class="row">
+                                <div class="col-md-2">
+                                    {% if booking.talent.images.first %}
+                                    <img src="{{ booking.talent.images.first.image.url }}" class="rounded-circle" 
+                                         alt="{{ booking.talent.stage_name }}" width="60" height="60" style="object-fit: cover;">
+                                    {% else %}
+                                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" 
+                                         style="width: 60px; height: 60px;">
+                                        <i class="fas fa-user text-light"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-10">
+                                    <h6 class="mb-1">{{ booking.talent.stage_name }}</h6>
+                                    <p class="text-muted mb-1">{{ booking.event_type }}</p>
+                                    <p class="mb-1"><strong>Amount Due: ${{ booking.quoted_price|intcomma }}</strong></p>
+                                    <p class="mb-0 text-muted">Event Date: {{ booking.event_date|date:"F d, Y" }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data" id="paymentForm">
+                        {% csrf_token %}
+                        
+                        <!-- Display form errors at the top -->
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Please correct the errors below:</h6>
+                            <ul class="mb-0">
+                                {% for field, errors in form.errors.items %}
+                                    {% for error in errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="row g-3">
+                            <!-- Payment Method - Use Django's form field but customize the options -->
+                            <div class="col-12">
+                                <label for="id_payment_method" class="form-label">Payment Method *</label>
+                                <select name="payment_method" id="id_payment_method" class="form-select" required>
+                                    <option value="">Select a payment method</option>
+                                    {% for method in payment_methods %}
+                                    <option value="{{ method.id }}" data-instructions="{{ method.instructions }}" data-name="{{ method.name }}">
+                                        {{ method.get_name_display }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {% if form.payment_method.errors %}
+                                <div class="text-danger small">{{ form.payment_method.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Payment Instructions Display -->
+                            <div class="col-12">
+                                <div id="paymentInstructions" class="card border-primary" style="display: none;">
+                                    <div class="card-header bg-primary text-white">
+                                        <h6 class="mb-0" id="instructionsTitle">Payment Instructions</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="instructionsContent"></div>
+                                        <div class="mt-3">
+                                            <small class="text-muted">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Please follow these instructions carefully to ensure your payment is processed correctly.
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Use Django's form fields for the rest -->
+                            <div class="col-12">
+                                <label for="id_transaction_id" class="form-label">Transaction ID/Reference *</label>
+                                {{ form.transaction_id }}
+                                {% if form.transaction_id.errors %}
+                                <div class="text-danger small">{{ form.transaction_id.errors }}</div>
+                                {% endif %}
+                                <div class="form-text" id="transactionHelp">
+                                    Please provide your transaction reference number
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="id_payer_name" class="form-label">Payer Name *</label>
+                                {{ form.payer_name }}
+                                {% if form.payer_name.errors %}
+                                <div class="text-danger small">{{ form.payer_name.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="id_payer_email" class="form-label">Payer Email *</label>
+                                {{ form.payer_email }}
+                                {% if form.payer_email.errors %}
+                                <div class="text-danger small">{{ form.payer_email.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-12">
+                                <label for="id_proof_file" class="form-label">Proof of Payment *</label>
+                                {{ form.proof_file }}
+                                {% if form.proof_file.errors %}
+                                <div class="text-danger small">{{ form.proof_file.errors }}</div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Upload screenshot, receipt, or transaction confirmation (PDF, JPG, PNG up to 5MB)
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="id_proof_description" class="form-label">Payment Description</label>
+                                {{ form.proof_description }}
+                                {% if form.proof_description.errors %}
+                                <div class="text-danger small">{{ form.proof_description.errors }}</div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Briefly describe the payment details or any special instructions
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Important Notice -->
+                        <div class="alert alert-warning mt-4">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Important Instructions</h6>
+                            <ul class="mb-0">
+                                <li>Make sure the payment amount matches exactly: <strong>${{ booking.quoted_price|intcomma }}</strong></li>
+                                <li>Include the booking reference in your payment: <strong>#{{ booking.id }}</strong></li>
+                                <li>Payments are manually verified - this may take 1-3 business days</li>
+                                <li>Your booking will be confirmed once payment is verified</li>
+                                <li>Contact support if you encounter any issues</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex mt-4">
+                            <button type="submit" class="btn btn-success btn-lg flex-fill">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Payment Details
+                            </button>
+                            <a href="{% url 'bookings:detail' booking.pk %}" class="btn btn-outline-secondary btn-lg">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const paymentMethodSelect = document.getElementById('id_payment_method');
+    const instructionsDiv = document.getElementById('paymentInstructions');
+    const instructionsTitle = document.getElementById('instructionsTitle');
+    const instructionsContent = document.getElementById('instructionsContent');
+    const transactionHelp = document.getElementById('transactionHelp');
+    
+    // Help text mapping
+    const helpTexts = {
+        'bank_transfer': 'For bank transfers: Provide the bank reference number or transaction ID',
+        'cryptocurrency': 'For cryptocurrency: Provide the transaction hash from your wallet',
+        'paypal': 'For PayPal: Provide the PayPal transaction ID',
+        'cash_app': 'For Cash App: Provide the confirmation code or transaction ID'
+    };
+    
+    function updateInstructions() {
+        const selectedOption = paymentMethodSelect.options[paymentMethodSelect.selectedIndex];
+        const selectedMethod = paymentMethodSelect.value;
+        
+        if (selectedMethod && selectedOption) {
+            const instructions = selectedOption.getAttribute('data-instructions');
+            const methodName = selectedOption.getAttribute('data-name');
+            const displayName = selectedOption.textContent;
+            
+            if (instructions) {
+                instructionsTitle.textContent = displayName + ' Instructions';
+                instructionsContent.innerHTML = instructions.replace(/\n/g, '<br>');
+                instructionsDiv.style.display = 'block';
+            }
+            
+            // Update help text
+            transactionHelp.textContent = helpTexts[methodName] || 'Please provide your transaction reference number';
+        } else {
+            instructionsDiv.style.display = 'none';
+            transactionHelp.textContent = 'Please provide your transaction reference number';
+        }
+    }
+    
+    // Initial update
+    updateInstructions();
+    
+    // Update on change
+    paymentMethodSelect.addEventListener('change', updateInstructions);
+});
+</script>
+
+<style>
+    /* Ensure form fields have consistent styling */
+    #id_payment_method, #id_transaction_id, #id_payer_name, #id_payer_email, #id_proof_file, #id_proof_description {
+        width: 100%;
+        padding: 0.375rem 0.75rem;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+    }
+    
+    #id_payment_method:focus, #id_transaction_id:focus, #id_payer_name:focus, 
+    #id_payer_email:focus, #id_proof_file:focus, #id_proof_description:focus {
+        border-color: #86b7fe;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    
+    #paymentInstructions {
+        transition: all 0.3s ease;
+    }
+</style>
+<script id="chatway" async="true" src="https://cdn.chatway.app/widget.js?id=E7Lja8W4pdwm"></script>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+{% endblock %}

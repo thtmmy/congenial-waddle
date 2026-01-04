@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}My Bookings - Booking Celebrity{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold mb-4">My Bookings</h1>
+            <p class="lead">Manage your booking requests and events</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Filter Bookings</h5>
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="status" class="form-label">Status</label>
+                            <select name="status" id="status" class="form-select">
+                                <option value="">All Statuses</option>
+                                <option value="inquiry_received" {% if request.GET.status == 'inquiry_received' %}selected{% endif %}>Inquiry Received</option>
+                                <option value="quote_sent" {% if request.GET.status == 'quote_sent' %}selected{% endif %}>Quote Sent</option>
+                                <option value="pending_payment" {% if request.GET.status == 'pending_payment' %}selected{% endif %}>Pending Payment</option>
+                                <option value="pending_verification" {% if request.GET.status == 'pending_verification' %}selected{% endif %}>Pending Verification</option>
+                                <option value="payment_confirmed" {% if request.GET.status == 'payment_confirmed' %}selected{% endif %}>Payment Confirmed</option>
+                                <option value="booking_confirmed" {% if request.GET.status == 'booking_confirmed' %}selected{% endif %}>Booking Confirmed</option>
+                                <option value="event_completed" {% if request.GET.status == 'event_completed' %}selected{% endif %}>Event Completed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">Apply Filter</button>
+                            <a href="{% url 'bookings:list' %}" class="btn btn-outline-secondary">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    {% if bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    {% if user.user_type == 'client' %}
+                                    <th>Talent</th>
+                                    {% else %}
+                                    <th>Client</th>
+                                    {% endif %}
+                                    <th>Event Type</th>
+                                    <th>Event Date</th>
+                                    <th>Status</th>
+                                    <th>Amount</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in bookings %}
+                                <tr>
+                                    <td>#{{ booking.id }}</td>
+                                    {% if user.user_type == 'client' %}
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if booking.talent.images.first %}
+                                            <img src="{{ booking.talent.images.first.image.url }}" 
+                                                 class="rounded-circle me-2" width="32" height="32" 
+                                                 alt="{{ booking.talent.stage_name }}">
+                                            {% else %}
+                                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-2" 
+                                                 style="width: 32px; height: 32px;">
+                                                <i class="fas fa-user text-light small"></i>
+                                            </div>
+                                            {% endif %}
+                                            {{ booking.talent.stage_name }}
+                                        </div>
+                                    </td>
+                                    {% else %}
+                                    <td>{{ booking.client.get_full_name|default:booking.client.username }}</td>
+                                    {% endif %}
+                                    <td>{{ booking.event_type }}</td>
+                                    <td>{{ booking.event_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if booking.quoted_price %}
+                                        ${{ booking.quoted_price|intcomma }}
+                                        {% else %}
+                                        <span class="text-muted">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ booking.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{% url 'bookings:detail' booking.pk %}" 
+                                               class="btn btn-sm btn-outline-primary">View</a>
+                                            {% if user.user_type == 'client' and booking.status == 'quote_sent' %}
+                                            <a href="{% url 'payments:create' booking.pk %}" 
+                                               class="btn btn-sm btn-success">Make Payment</a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No bookings found</h4>
+                        <p class="text-muted">
+                            {% if user.user_type == 'client' %}
+                            Start by browsing talent and submitting booking requests.
+                            {% else %}
+                            You haven't received any booking requests yet.
+                            {% endif %}
+                        </p>
+                        {% if user.user_type == 'client' %}
+                        <a href="{% url 'talent:list' %}" class="btn btn-primary">Browse Talent</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script id="chatway" async="true" src="https://cdn.chatway.app/widget.js?id=E7Lja8W4pdwm"></script>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+<style>
+    .bg-inquiry_received { background-color: #6c757d !important; }
+    .bg-quote_sent { background-color: #17a2b8 !important; }
+    .bg-pending_payment { background-color: #ffc107 !important; color: #000 !important; }
+    .bg-pending_verification { background-color: #fd7e14 !important; }
+    .bg-payment_confirmed { background-color: #20c997 !important; }
+    .bg-contract_sent { background-color: #0dcaf0 !important; }
+    .bg-contract_signed { background-color: #6610f2 !important; }
+    .bg-booking_confirmed { background-color: #198754 !important; }
+    .bg-event_completed { background-color: #6f42c1 !important; }
+    .bg-archived { background-color: #6c757d !important; }
+    .bg-cancelled { background-color: #dc3545 !important; }
+</style>
+{% endblock %}

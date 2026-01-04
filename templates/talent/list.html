@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Talent - Booking Celebrity{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold mb-4">Find Talent</h1>
+            <p class="lead">Discover celebrities, influencers, and professional talent for your events</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Filter Talent</h5>
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="category" class="form-label">Category</label>
+                            <select name="category" id="category" class="form-select">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}" {% if request.GET.category == category.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="location" class="form-label">Location</label>
+                            <input type="text" name="location" id="location" class="form-control" 
+                                   value="{{ request.GET.location }}" placeholder="Enter location">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="min_price" class="form-label">Min Price</label>
+                            <input type="number" name="min_price" id="min_price" class="form-control" 
+                                   value="{{ request.GET.min_price }}" placeholder="$0">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="max_price" class="form-label">Max Price</label>
+                            <input type="number" name="max_price" id="max_price" class="form-control" 
+                                   value="{{ request.GET.max_price }}" placeholder="$100000">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Talent Grid -->
+    <div class="row g-4">
+        {% for talent in talents %}
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="card talent-card h-100 border-0 shadow-sm">
+                {% if talent.images.first %}
+                <img src="{{ talent.images.first.image.url }}" class="card-img-top" alt="{{ talent.stage_name }}" 
+                     style="height: 250px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" 
+                     style="height: 250px;">
+                    <i class="fas fa-user fa-5x text-light"></i>
+                </div>
+                {% endif %}
+                
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title">{{ talent.stage_name }}</h5>
+                        {% if user.is_authenticated and user.user_type == 'client' %}
+                        <form method="post" action="{% url 'talent:toggle_favorite' talent.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger border-0">
+                                <i class="fas fa-heart{% if not is_favorite %}-o{% endif %}"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="card-text">
+                        <span class="badge bg-primary mb-2">{{ talent.get_category_display }}</span>
+                        <span class="badge bg-success">Starting from ${{ talent.base_fee }}</span>
+                    </p>
+                    
+                    <p class="card-text small text-muted mb-2">
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ talent.location }}
+                    </p>
+                    
+                    <p class="card-text small">{{ talent.bio|truncatewords:20 }}</p>
+                    
+                    {% if talent.instagram or talent.twitter or talent.youtube %}
+                    <div class="d-flex gap-2 mb-3">
+                        {% if talent.instagram %}
+                        <a href="{{ talent.instagram }}" class="text-danger" target="_blank">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        {% endif %}
+                        {% if talent.twitter %}
+                        <a href="{{ talent.twitter }}" class="text-primary" target="_blank">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        {% endif %}
+                        {% if talent.youtube %}
+                        <a href="{{ talent.youtube }}" class="text-danger" target="_blank">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'talent:detail' talent.pk %}" class="btn btn-primary">View Profile</a>
+                        <a href="{% url 'talent:detail' talent.pk %}" class="btn btn-primary">Request Membership Card</a>
+                        {% if user.is_authenticated and user.user_type == 'client' %}
+                        <a href="{% url 'bookings:create' talent.pk %}" class="btn btn-outline-primary">Book Now</a>
+                        {% elif not user.is_authenticated %}
+                        <a href="{% url 'users:login' %}" class="btn btn-outline-primary">Login to Book</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No talent found</h4>
+                <p class="text-muted">Try adjusting your filters or browse all talent.</p>
+                <a href="{% url 'talent:list' %}" class="btn btn-primary">Clear Filters</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if talents.has_other_pages %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <nav aria-label="Talent pagination">
+                <ul class="pagination justify-content-center">
+                    {% if talents.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ talents.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Previous</a>
+                    </li>
+                    {% endif %}
+
+                    {% for i in talents.paginator.page_range %}
+                    <li class="page-item {% if talents.number == i %}active{% endif %}">
+                        <a class="page-link" href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ i }}</a>
+                    </li>
+                    {% endfor %}
+
+                    {% if talents.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ talents.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+<script id="chatway" async="true" src="https://cdn.chatway.app/widget.js?id=E7Lja8W4pdwm"></script>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper"}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+{% endblock %}
